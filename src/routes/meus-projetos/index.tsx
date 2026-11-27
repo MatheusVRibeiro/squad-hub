@@ -15,7 +15,9 @@ function MeusProjetosPage() {
   const { data, isLoading } = useQuery({
     queryKey: ["projects"],
     queryFn: fetchProjects,
-    staleTime: 60_000,
+    staleTime: 5_000,
+    refetchInterval: 10_000,
+    refetchOnWindowFocus: true,
   });
 
   // Inclui projetos em que o usuário é dono (por creatorId ou nome) OU membro ativo do squad (isMember).

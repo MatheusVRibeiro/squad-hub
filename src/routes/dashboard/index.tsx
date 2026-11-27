@@ -48,6 +48,9 @@ function DashboardPage() {
   } = useQuery({
     queryKey: ["projects"],
     queryFn: fetchProjects,
+    staleTime: 5_000,
+    refetchInterval: 10_000,
+    refetchOnWindowFocus: true,
   });
 
   const {

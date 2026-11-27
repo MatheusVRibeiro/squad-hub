@@ -71,6 +71,9 @@ function ProjectDetailPage() {
   const { data, isLoading, isError, error, refetch, dataUpdatedAt } = useQuery({
     queryKey: ["project", id],
     queryFn: () => fetchProjectDetail(id),
+    staleTime: 5_000,
+    refetchInterval: 8_000,
+    refetchOnWindowFocus: true,
   });
 
   // ETAPA 14: privacidade do projeto — PATCH /projetos/:id (somente o dono).

@@ -478,24 +478,54 @@ function PerfilPage() {
   async function handleAvatarFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+    const toastId = toast.loading("Salvando foto de perfil...");
     try {
       const compressed = await compressImage(file, 400, 400, 0.85);
       setAvatar(compressed);
-      toast.success("Foto selecionada! Lembre-se de clicar em 'Salvar perfil' para gravar as alterações.");
-    } catch {
-      toast.error("Erro ao processar imagem.");
+
+      // Salva imediatamente no backend
+      await atualizarPerfilTecnico({
+        avatarUrl: compressed,
+      });
+
+      if (user) {
+        updateUser({
+          ...user,
+          avatarUrl: compressed,
+        });
+      }
+
+      toast.success("Foto de perfil atualizada e salva com sucesso!", { id: toastId });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Erro ao salvar foto de perfil.";
+      toast.error(msg, { id: toastId });
     }
   }
 
   async function handleBannerFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+    const toastId = toast.loading("Salvando banner...");
     try {
       const compressed = await compressImage(file, 1200, 450, 0.85);
       setBanner(compressed);
-      toast.success("Banner selecionado! Lembre-se de clicar em 'Salvar perfil' para gravar as alterações.");
-    } catch {
-      toast.error("Erro ao processar imagem.");
+
+      // Salva imediatamente no backend
+      await atualizarPerfilTecnico({
+        bannerUrl: compressed,
+      });
+
+      if (user) {
+        updateUser({
+          ...user,
+          bannerUrl: compressed,
+        });
+      }
+
+      toast.success("Banner atualizado e salvo com sucesso!", { id: toastId });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Erro ao salvar banner.";
+      toast.error(msg, { id: toastId });
     }
   }
 

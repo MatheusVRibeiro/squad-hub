@@ -1,7 +1,7 @@
-import { useState, useEffect, type ReactNode } from "react";
+import { useState, useEffect, useRef, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Loader2, Plus, X, Github, Check, ChevronsUpDown, Target } from "lucide-react";
+import { Loader2, Plus, X, Github, Check, ChevronsUpDown, Target, Camera, Image as ImageIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import { AppLayout } from "@/layouts/AppLayout";
@@ -254,6 +254,9 @@ function PerfilPage() {
   const [bio, setBio] = useState(user?.bio ?? "");
   const [location, setLocation] = useState(user?.location ?? "");
   const [avatar, setAvatar] = useState(user?.avatarUrl ?? "");
+  const [banner, setBanner] = useState(user?.bannerUrl ?? "");
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+  const bannerInputRef = useRef<HTMLInputElement>(null);
   const [skills, setSkills] = useState<SkillComNivel[]>(
     (user?.skills ?? []).map((s) => ({ nome: s, nivel: "iniciante" })),
   );
@@ -294,6 +297,7 @@ function PerfilPage() {
         setBio(perfil.bio ?? "");
         setLocation(perfil.localizacao ?? "");
         setAvatar(perfil.avatar_url ?? "");
+        setBanner(perfil.banner_url ?? "");
         setSkills((perfil.habilidades ?? []).map((h) => ({ nome: h.nome, nivel: h.nivel })));
         setFuncoesInteresse(
           (perfil.funcoes ?? []).map((f) => ({ nome: f.nome, nivel_interesse: f.nivel_interesse })),
@@ -317,6 +321,7 @@ function PerfilPage() {
             setBio((prev) => prev || dados.bio || "");
             setLocation((prev) => prev || dados.localizacao || "");
             setAvatar((prev) => prev || dados.avatar_url || "");
+            setBanner((prev) => prev || dados.banner_url || "");
           })
           .catch((err2) => {
             if (!ativo) return;
@@ -429,6 +434,40 @@ function PerfilPage() {
       ?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  function handleAvatarFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error("A imagem deve ter no máximo 2MB.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setAvatar(reader.result);
+        toast.success("Foto selecionada! Clique em 'Salvar perfil' para confirmar.");
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function handleBannerFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 4 * 1024 * 1024) {
+      toast.error("O banner deve ter no máximo 4MB.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setBanner(reader.result);
+        toast.success("Banner selecionado! Clique em 'Salvar perfil' para confirmar.");
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
   async function save() {
     if (!user) return;
     setSaving(true);
@@ -440,6 +479,7 @@ function PerfilPage() {
         bio,
         localizacao: location,
         avatarUrl: avatar,
+        bannerUrl: banner,
         disponibilidade_horas_semana: Number.isFinite(horas) && horas > 0 ? horas : undefined,
         objetivo_profissional: objetivo.trim() || undefined,
       });
@@ -451,6 +491,7 @@ function PerfilPage() {
         bio,
         location,
         avatarUrl: avatar,
+        bannerUrl: banner,
         skills: skills.map((s) => s.nome),
       };
       updateUser(next);
@@ -544,24 +585,85 @@ function PerfilPage() {
           </div>
 
           <Card className="overflow-hidden rounded-3xl border border-border/60 bg-card shadow-sm">
-            <div className="h-32 bg-linear-to-r from-primary/80 to-indigo-600/80" />
-            <CardContent className="-mt-12 space-y-4 p-6 sm:px-8">
+            {/* Input oculto para Upload de Banner */}
+            <input
+              type="file"
+              ref={bannerInputRef}
+              accept="image/*"
+              className="hidden"
+              onChange={handleBannerFileChange}
+            />
+
+            {/* Input oculto para Upload de Avatar */}
+            <input
+              type="file"
+              ref={avatarInputRef}
+              accept="image/*"
+              className="hidden"
+              onChange={handleAvatarFileChange}
+            />
+
+            {/* Banner com opção de troca */}
+            <div
+              style={banner ? { backgroundImage: `url(${banner})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}
+              className={cn(
+                "relative group/banner h-36 sm:h-44 w-full transition-all duration-300",
+                !banner && "bg-linear-to-r from-primary/80 via-primary/70 to-indigo-600/80",
+              )}
+            >
+              {/* Botão para trocar banner */}
+              <button
+                type="button"
+                onClick={() => bannerInputRef.current?.click()}
+                className="absolute top-4 right-4 inline-flex items-center gap-1.5 rounded-xl bg-black/60 hover:bg-black/80 text-white text-xs font-semibold px-3 py-1.5 backdrop-blur-md transition-all shadow-md cursor-pointer border border-white/20"
+                title="Trocar imagem de banner"
+              >
+                <ImageIcon className="h-3.5 w-3.5" />
+                <span>{banner ? "Alterar banner" : "Adicionar banner"}</span>
+              </button>
+            </div>
+
+            <CardContent className="-mt-14 space-y-4 p-6 sm:px-8">
               <div className="flex flex-col sm:flex-row sm:items-end gap-4 text-center sm:text-left justify-between">
                 <div className="flex flex-col sm:flex-row sm:items-end gap-4">
-                  <Avatar className="mx-auto sm:mx-0 h-24 w-24 border-4 border-background shadow-md">
-                    {avatar ? (
-                      <AvatarImage src={avatar} alt={name || "Avatar"} className="object-cover" />
-                    ) : null}
-                    <AvatarFallback className="bg-linear-to-tr from-primary to-indigo-600 text-xl font-semibold text-white">
-                      {initials}
-                    </AvatarFallback>
-                  </Avatar>
+                  {/* Avatar com botão de sobreposição para troca */}
+                  <div className="relative group/avatar mx-auto sm:mx-0">
+                    <Avatar className="h-28 w-28 border-4 border-background shadow-lg overflow-hidden bg-background">
+                      {avatar ? (
+                        <AvatarImage src={avatar} alt={name || "Avatar"} className="object-cover h-full w-full" />
+                      ) : null}
+                      <AvatarFallback className="bg-linear-to-tr from-primary to-indigo-600 text-2xl font-bold text-white">
+                        {initials}
+                      </AvatarFallback>
+                    </Avatar>
+                    <button
+                      type="button"
+                      onClick={() => avatarInputRef.current?.click()}
+                      className="absolute inset-0 flex flex-col items-center justify-center rounded-full bg-black/55 text-white opacity-0 group-hover/avatar:opacity-100 transition-opacity duration-200 cursor-pointer shadow-inner"
+                      title="Alterar foto de perfil"
+                    >
+                      <Camera className="h-6 w-6 stroke-[2]" />
+                      <span className="text-[10px] font-semibold tracking-tight mt-1">Alterar</span>
+                    </button>
+                  </div>
+
                   <div className="min-w-0 pb-2">
                     <p className="truncate text-xl font-bold text-foreground">{name}</p>
                     <p className="truncate text-sm text-muted-foreground">{user?.email}</p>
                   </div>
                 </div>
-                <div className="shrink-0 pb-2">
+
+                <div className="shrink-0 pb-2 flex items-center gap-2 justify-center sm:justify-end">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => avatarInputRef.current?.click()}
+                    className="rounded-xl flex sm:hidden items-center gap-1.5 h-9 text-xs border-border/60 hover:bg-primary/5 hover:text-primary transition-colors cursor-pointer"
+                  >
+                    <Camera className="h-3.5 w-3.5" />
+                    Alterar foto
+                  </Button>
                   <Button
                     onClick={handleGithubImport}
                     disabled={importing}
@@ -770,6 +872,40 @@ function PerfilPage() {
                       onChange={(e) => setBio(e.target.value)}
                       className="rounded-xl border border-border/60 bg-background p-4 focus-visible:ring-primary/20 text-sm resize-none"
                     />
+                  </div>
+
+                  {/* Campos opcionais de URL Direta para Foto e Banner */}
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <Label
+                        htmlFor="avatarUrl"
+                        className="text-xs font-semibold text-foreground/80 tracking-wide uppercase"
+                      >
+                        URL da Foto de Perfil (Avatar)
+                      </Label>
+                      <Input
+                        id="avatarUrl"
+                        value={avatar.startsWith("data:") ? "" : avatar}
+                        onChange={(e) => setAvatar(e.target.value)}
+                        placeholder="https://exemplo.com/minha-foto.jpg ou use o botão de upload acima"
+                        className="h-11 rounded-xl border border-border/60 bg-background px-4 focus-visible:ring-primary/20 text-sm"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label
+                        htmlFor="bannerUrl"
+                        className="text-xs font-semibold text-foreground/80 tracking-wide uppercase"
+                      >
+                        URL da Imagem de Banner
+                      </Label>
+                      <Input
+                        id="bannerUrl"
+                        value={banner.startsWith("data:") ? "" : banner}
+                        onChange={(e) => setBanner(e.target.value)}
+                        placeholder="https://exemplo.com/meu-banner.jpg ou use o botão de upload acima"
+                        className="h-11 rounded-xl border border-border/60 bg-background px-4 focus-visible:ring-primary/20 text-sm"
+                      />
+                    </div>
                   </div>
 
                   <div

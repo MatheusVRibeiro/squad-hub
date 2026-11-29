@@ -6,6 +6,7 @@ export type UpdateUserProfilePayload = {
   bio?: string;
   localizacao?: string;
   avatarUrl?: string;
+  bannerUrl?: string;
 };
 
 export type MeusDados = {
@@ -15,6 +16,7 @@ export type MeusDados = {
   bio?: string | null;
   localizacao?: string | null;
   avatar_url?: string | null;
+  banner_url?: string | null;
   tipo?: string;
 };
 
@@ -64,6 +66,7 @@ export async function updateUserProfile(payload: UpdateUserProfilePayload): Prom
       bio: payload.bio,
       localizacao: payload.localizacao,
       avatar_url: payload.avatarUrl,
+      banner_url: payload.bannerUrl,
     });
     if (!data.sucesso) throw new Error(data.message || "Não foi possível atualizar o perfil.");
     return data;

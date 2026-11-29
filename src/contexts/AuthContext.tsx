@@ -10,6 +10,7 @@ export type User = {
   location?: string;
   skills?: string[];
   avatarUrl?: string;
+  bannerUrl?: string;
   role?: "admin" | "user";
 };
 
@@ -35,6 +36,7 @@ type LoginResponse = {
     bio?: string;
     localizacao?: string;
     avatar_url?: string;
+    banner_url?: string;
   };
 };
 
@@ -55,6 +57,7 @@ async function loginAndMap(
     bio: data.dados.bio,
     location: data.dados.localizacao,
     avatarUrl: data.dados.avatar_url ?? undefined,
+    bannerUrl: data.dados.banner_url ?? undefined,
     role: data.dados.tipo === "adm" ? "admin" : "user",
   };
 

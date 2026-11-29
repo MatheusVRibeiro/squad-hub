@@ -29,6 +29,7 @@ export type PerfilTecnico = {
   bio?: string | null;
   localizacao?: string | null;
   avatar_url?: string | null;
+  banner_url?: string | null;
   tipo?: string;
   disponibilidade_horas_semana?: number | null;
   objetivo_profissional?: string | null;
@@ -53,6 +54,7 @@ export type AtualizarPerfilTecnicoPayload = {
   bio?: string;
   localizacao?: string;
   avatarUrl?: string;
+  bannerUrl?: string;
   disponibilidade_horas_semana?: number;
   objetivo_profissional?: string;
   funcoes?: FuncaoInteresseInput[];
@@ -115,6 +117,7 @@ export async function atualizarPerfilTecnico(
       bio: payload.bio,
       localizacao: payload.localizacao,
       avatar_url: payload.avatarUrl,
+      banner_url: payload.bannerUrl,
       disponibilidade_horas_semana: payload.disponibilidade_horas_semana,
       objetivo_profissional: payload.objetivo_profissional,
       funcoes: payload.funcoes,

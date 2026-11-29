@@ -434,38 +434,69 @@ function PerfilPage() {
       ?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  function handleAvatarFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (file.size > 2 * 1024 * 1024) {
-      toast.error("A imagem deve ter no máximo 2MB.");
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setAvatar(reader.result);
-        toast.success("Foto selecionada! Clique em 'Salvar perfil' para confirmar.");
-      }
-    };
-    reader.readAsDataURL(file);
+  function compressImage(file: File, maxWidth: number, maxHeight: number, quality: number): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          let width = img.width;
+          let height = img.height;
+
+          if (width > height) {
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+          } else {
+            if (height > maxHeight) {
+              width = Math.round((width * maxHeight) / height);
+              height = maxHeight;
+            }
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) {
+            resolve(event.target?.result as string);
+            return;
+          }
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL("image/jpeg", quality);
+          resolve(dataUrl);
+        };
+        img.onerror = reject;
+        img.src = event.target?.result as string;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
   }
 
-  function handleBannerFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+  async function handleAvatarFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 4 * 1024 * 1024) {
-      toast.error("O banner deve ter no máximo 4MB.");
-      return;
+    try {
+      const compressed = await compressImage(file, 400, 400, 0.85);
+      setAvatar(compressed);
+      toast.success("Foto selecionada! Lembre-se de clicar em 'Salvar perfil' para gravar as alterações.");
+    } catch {
+      toast.error("Erro ao processar imagem.");
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setBanner(reader.result);
-        toast.success("Banner selecionado! Clique em 'Salvar perfil' para confirmar.");
-      }
-    };
-    reader.readAsDataURL(file);
+  }
+
+  async function handleBannerFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const compressed = await compressImage(file, 1200, 450, 0.85);
+      setBanner(compressed);
+      toast.success("Banner selecionado! Lembre-se de clicar em 'Salvar perfil' para gravar as alterações.");
+    } catch {
+      toast.error("Erro ao processar imagem.");
+    }
   }
 
   async function save() {
@@ -653,7 +684,7 @@ function PerfilPage() {
                   </div>
                 </div>
 
-                <div className="shrink-0 pb-2 flex items-center gap-2 justify-center sm:justify-end">
+                <div className="shrink-0 pb-2 flex flex-wrap items-center gap-2 justify-center sm:justify-end">
                   <Button
                     type="button"
                     variant="outline"
@@ -672,6 +703,15 @@ function PerfilPage() {
                   >
                     <Github className="h-4 w-4" />
                     {importing ? "Importando..." : "Importar do GitHub"}
+                  </Button>
+                  <Button
+                    onClick={save}
+                    disabled={saving}
+                    size="sm"
+                    className="rounded-xl h-9 px-4 text-xs font-semibold shadow-sm cursor-pointer"
+                  >
+                    {saving && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
+                    Salvar perfil
                   </Button>
                 </div>
               </div>

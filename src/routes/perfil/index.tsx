@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Loader2, Plus, X, Github, Check, ChevronsUpDown, Target, Camera, Image as ImageIcon } from "lucide-react";
+import { Loader2, Plus, X, Github, Check, ChevronsUpDown, Target, Camera, Image as ImageIcon, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { AppLayout } from "@/layouts/AppLayout";
@@ -529,6 +529,36 @@ function PerfilPage() {
     }
   }
 
+  async function handleRemoveAvatar() {
+    const toastId = toast.loading("Removendo foto de perfil...");
+    try {
+      setAvatar("");
+      await atualizarPerfilTecnico({ avatarUrl: "" });
+      if (user) {
+        updateUser({ ...user, avatarUrl: "" });
+      }
+      toast.success("Foto de perfil removida!", { id: toastId });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Erro ao remover foto de perfil.";
+      toast.error(msg, { id: toastId });
+    }
+  }
+
+  async function handleRemoveBanner() {
+    const toastId = toast.loading("Removendo banner...");
+    try {
+      setBanner("");
+      await atualizarPerfilTecnico({ bannerUrl: "" });
+      if (user) {
+        updateUser({ ...user, bannerUrl: "" });
+      }
+      toast.success("Banner removido!", { id: toastId });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Erro ao remover banner.";
+      toast.error(msg, { id: toastId });
+    }
+  }
+
   async function save() {
     if (!user) return;
     setSaving(true);
@@ -672,16 +702,28 @@ function PerfilPage() {
                 !banner && "bg-linear-to-r from-primary/80 via-primary/70 to-indigo-600/80",
               )}
             >
-              {/* Botão para trocar banner */}
-              <button
-                type="button"
-                onClick={() => bannerInputRef.current?.click()}
-                className="absolute top-4 right-4 inline-flex items-center gap-1.5 rounded-xl bg-black/60 hover:bg-black/80 text-white text-xs font-semibold px-3 py-1.5 backdrop-blur-md transition-all shadow-md cursor-pointer border border-white/20"
-                title="Trocar imagem de banner"
-              >
-                <ImageIcon className="h-3.5 w-3.5" />
-                <span>{banner ? "Alterar banner" : "Adicionar banner"}</span>
-              </button>
+              {/* Botões para trocar ou remover banner */}
+              <div className="absolute top-4 right-4 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => bannerInputRef.current?.click()}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-black/60 hover:bg-black/80 text-white text-xs font-semibold px-3 py-1.5 backdrop-blur-md transition-all shadow-md cursor-pointer border border-white/20"
+                  title="Trocar imagem de banner"
+                >
+                  <ImageIcon className="h-3.5 w-3.5" />
+                  <span>{banner ? "Alterar banner" : "Adicionar banner"}</span>
+                </button>
+                {banner && (
+                  <button
+                    type="button"
+                    onClick={handleRemoveBanner}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-destructive/80 hover:bg-destructive text-white text-xs font-semibold px-2.5 py-1.5 backdrop-blur-md transition-all shadow-md cursor-pointer border border-white/20"
+                    title="Remover banner"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
             </div>
 
             <CardContent className="-mt-14 space-y-4 p-6 sm:px-8">
@@ -706,6 +748,16 @@ function PerfilPage() {
                       <Camera className="h-6 w-6 stroke-[2]" />
                       <span className="text-[10px] font-semibold tracking-tight mt-1">Alterar</span>
                     </button>
+                    {avatar && (
+                      <button
+                        type="button"
+                        onClick={handleRemoveAvatar}
+                        className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-destructive text-white shadow-md hover:bg-destructive/90 transition-colors cursor-pointer border-2 border-background"
+                        title="Remover foto de perfil"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
                   </div>
 
                   <div className="min-w-0 pb-2">
@@ -942,40 +994,6 @@ function PerfilPage() {
                       onChange={(e) => setBio(e.target.value)}
                       className="rounded-xl border border-border/60 bg-background p-4 focus-visible:ring-primary/20 text-sm resize-none"
                     />
-                  </div>
-
-                  {/* Campos opcionais de URL Direta para Foto e Banner */}
-                  <div className="grid gap-5 sm:grid-cols-2">
-                    <div className="space-y-1.5">
-                      <Label
-                        htmlFor="avatarUrl"
-                        className="text-xs font-semibold text-foreground/80 tracking-wide uppercase"
-                      >
-                        URL da Foto de Perfil (Avatar)
-                      </Label>
-                      <Input
-                        id="avatarUrl"
-                        value={avatar.startsWith("data:") ? "" : avatar}
-                        onChange={(e) => setAvatar(e.target.value)}
-                        placeholder="https://exemplo.com/minha-foto.jpg ou use o botão de upload acima"
-                        className="h-11 rounded-xl border border-border/60 bg-background px-4 focus-visible:ring-primary/20 text-sm"
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label
-                        htmlFor="bannerUrl"
-                        className="text-xs font-semibold text-foreground/80 tracking-wide uppercase"
-                      >
-                        URL da Imagem de Banner
-                      </Label>
-                      <Input
-                        id="bannerUrl"
-                        value={banner.startsWith("data:") ? "" : banner}
-                        onChange={(e) => setBanner(e.target.value)}
-                        placeholder="https://exemplo.com/meu-banner.jpg ou use o botão de upload acima"
-                        className="h-11 rounded-xl border border-border/60 bg-background px-4 focus-visible:ring-primary/20 text-sm"
-                      />
-                    </div>
                   </div>
 
                   <div

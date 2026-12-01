@@ -9,6 +9,7 @@ import { AppLayout } from "@/layouts/AppLayout";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { KanbanBoard } from "@/components/projects/KanbanBoard";
@@ -463,7 +464,9 @@ function ProjectDetailPage() {
                           </DialogHeader>
                           <ApplicationForm
                             projectId={data.id}
-                            onSuccess={() => {
+                            projectName={data.name}
+                            vagas={data.vagas ?? []}
+                            onSubmitted={() => {
                               queryClient.invalidateQueries({ queryKey: ["project", id] });
                               queryClient.invalidateQueries({ queryKey: ["projects"] });
                               queryClient.invalidateQueries({ queryKey: ["notifications"] });

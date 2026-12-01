@@ -33,11 +33,30 @@ export function Charts({
       <Card className="rounded-2xl border-border/60">
         <CardHeader>
           <CardTitle className="text-lg">Status dos Squads</CardTitle>
-          <CardDescription>Distribuição dos projetos na plataforma.</CardDescription>
+          <CardDescription>Distribuição dos squads em que você participa.</CardDescription>
         </CardHeader>
         <CardContent className="flex h-72 flex-col justify-center">
           {projectStatusData.length === 0 ? (
-            <p className="text-center text-xs text-muted-foreground">Nenhum projeto registrado.</p>
+            <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
+              <span className="grid h-12 w-12 place-items-center rounded-xl bg-primary/10 text-primary">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  className="h-6 w-6"
+                >
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+              </span>
+              <p className="text-sm font-medium">Você ainda não participa de nenhum squad</p>
+              <p className="max-w-xs text-xs text-muted-foreground">
+                Explore projetos ou crie um novo squad para acompanhar as métricas por aqui.
+              </p>
+            </div>
           ) : (
             <>
               <div className="h-44">

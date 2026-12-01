@@ -27,7 +27,7 @@ export function DashboardCharts({
           <Card className="rounded-2xl border-border/60">
             <CardHeader>
               <CardTitle className="text-lg">Status dos Squads</CardTitle>
-              <CardDescription>Distribuição dos projetos na plataforma.</CardDescription>
+              <CardDescription>Distribuição dos squads em que você participa.</CardDescription>
             </CardHeader>
             <CardContent className="flex h-72 items-center justify-center">
               <Skeleton className="h-48 w-full rounded-xl" />

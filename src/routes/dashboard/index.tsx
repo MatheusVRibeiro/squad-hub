@@ -19,6 +19,13 @@ import { AppLayout } from "@/layouts/AppLayout";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { DashboardCharts } from "@/components/dashboard/DashboardCharts";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RecomendadosParaVoce } from "@/components/projects/RecomendadosParaVoce";
@@ -86,14 +93,10 @@ function DashboardPage() {
     });
   }, [projects, user, reputation]);
 
-  // IDs dos squads do usuário para consultar as tarefas reais
+  // IDs dos squads ativos do usuário para consultar as tarefas reais
   const myProjectIds = useMemo(() => {
-    if (myProjects.length > 0) {
-      return myProjects.map((p) => String(p.id));
-    }
-    if (!reputation) return [];
-    return Array.from(new Set((reputation.history ?? []).map((h) => String(h.id)).filter(Boolean)));
-  }, [myProjects, reputation]);
+    return myProjects.map((p) => String(p.id));
+  }, [myProjects]);
 
   // 3. Tarefas reais de cada squad do usuário (GET /projetos/:id/tarefas)
   const taskQueries = useQueries({
@@ -410,20 +413,26 @@ function DashboardPage() {
             </Link>
           </div>
 
-          {/* Minhas Tarefas em Foco / Próximos Passos */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
+          {/* Minhas Tarefas em Foco / Próximos Passos (Carrossel) */}
+          <Carousel opts={{ align: "start" }} className="space-y-4">
+            <div className="flex items-center justify-between gap-4">
               <div>
                 <h2 className="text-lg font-bold tracking-tight">Minhas Tarefas em Andamento</h2>
                 <p className="text-xs text-muted-foreground">
                   Tarefas atribuídas a você nos seus squads que precisam de atenção.
                 </p>
               </div>
-              <span className="text-xs font-semibold text-primary">
-                {myPendingTasks.length > 3
-                  ? `Mostrando 3 de ${myPendingTasks.length} tarefas`
-                  : `${myPendingTasks.length} ${myPendingTasks.length === 1 ? "tarefa" : "tarefas"}`}
-              </span>
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="text-xs font-semibold text-primary">
+                  {myPendingTasks.length} {myPendingTasks.length === 1 ? "tarefa" : "tarefas"}
+                </span>
+                {myPendingTasks.length > 1 && (
+                  <div className="flex items-center gap-1">
+                    <CarouselPrevious className="static h-7 w-7 translate-y-0 rounded-lg" />
+                    <CarouselNext className="static h-7 w-7 translate-y-0 rounded-lg" />
+                  </div>
+                )}
+              </div>
             </div>
 
             {tasksLoading ? (
@@ -440,59 +449,65 @@ function DashboardPage() {
                 </p>
               </Card>
             ) : (
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {myPendingTasks.slice(0, 3).map(({ task, projectId, projectName }) => (
-                  <Link
+              <CarouselContent className="-ml-3">
+                {myPendingTasks.map(({ task, projectId, projectName }) => (
+                  <CarouselItem
                     key={`${projectId}-${task.id}`}
-                    to="/projetos/$id"
-                    params={{ id: projectId }}
-                    className="block"
+                    className="pl-3 basis-full sm:basis-1/2 lg:basis-1/3"
                   >
-                    <Card className="h-full rounded-2xl border-border/60 p-4 transition-all hover:border-primary/40 hover:shadow-xs">
-                      <div className="flex items-start justify-between gap-2">
-                        <span className="line-clamp-1 text-[10px] font-semibold uppercase tracking-wider text-primary">
-                          {projectName}
-                        </span>
-                        <span
-                          className={`shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[9px] font-bold uppercase ${
-                            task.status === "doing"
-                              ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
-                              : task.status === "review"
-                              ? "bg-sky-500/10 text-sky-600 dark:text-sky-400"
-                              : "bg-muted text-muted-foreground"
-                          }`}
-                        >
-                          {task.status === "doing"
-                            ? "Em progresso"
-                            : task.status === "review"
-                            ? "Em revisão"
-                            : "A fazer"}
-                        </span>
-                      </div>
-                      <p className="mt-2 line-clamp-1 text-sm font-semibold text-foreground">
-                        {task.title}
-                      </p>
-                      {task.description && (
-                        <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
-                          {task.description}
-                        </p>
-                      )}
-                      <div className="mt-3 flex items-center justify-between text-[11px] text-muted-foreground pt-2 border-t border-border/40">
-                        <span>
-                          {task.subtasks && task.subtasks.length > 0
-                            ? `${task.subtasks.filter((s) => s.done).length}/${task.subtasks.length} subtarefas`
-                            : "Sem checklist"}
-                        </span>
-                        <span className="font-medium text-primary hover:underline">
-                          Abrir squad →
-                        </span>
-                      </div>
-                    </Card>
-                  </Link>
+                    <Link
+                      to="/projetos/$id"
+                      params={{ id: projectId }}
+                      className="block h-full"
+                    >
+                      <Card className="h-full rounded-2xl border-border/60 p-4 transition-all hover:border-primary/40 hover:shadow-xs flex flex-col justify-between">
+                        <div>
+                          <div className="flex items-start justify-between gap-2">
+                            <span className="text-[10px] font-semibold uppercase tracking-wider text-primary line-clamp-1">
+                              {projectName}
+                            </span>
+                            <span
+                              className={`shrink-0 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase ${
+                                task.status === "doing"
+                                  ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                                  : task.status === "review"
+                                  ? "bg-sky-500/10 text-sky-600 dark:text-sky-400"
+                                  : "bg-muted text-muted-foreground"
+                              }`}
+                            >
+                              {task.status === "doing"
+                                ? "Em progresso"
+                                : task.status === "review"
+                                ? "Em revisão"
+                                : "A fazer"}
+                            </span>
+                          </div>
+                          <p className="mt-2 line-clamp-1 text-sm font-semibold text-foreground">
+                            {task.title}
+                          </p>
+                          {task.description && (
+                            <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                              {task.description}
+                            </p>
+                          )}
+                        </div>
+                        <div className="mt-3 flex items-center justify-between text-[11px] text-muted-foreground pt-2 border-t border-border/40">
+                          <span>
+                            {task.subtasks && task.subtasks.length > 0
+                              ? `${task.subtasks.filter((s) => s.done).length}/${task.subtasks.length} subtarefas`
+                              : "Sem checklist"}
+                          </span>
+                          <span className="font-medium text-primary hover:underline">
+                            Abrir squad →
+                          </span>
+                        </div>
+                      </Card>
+                    </Link>
+                  </CarouselItem>
                 ))}
-              </div>
+              </CarouselContent>
             )}
-          </div>
+          </Carousel>
 
           {/* Recomendados para você (ETAPA 16 — matching desenvolvedor ↔ projeto) */}
           <RecomendadosParaVoce />
